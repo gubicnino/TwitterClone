@@ -1,7 +1,9 @@
+import { createClient } from "@/lib/supabase/server"
 import { AiOutlineHeart, AiOutlineRetweet } from "react-icons/ai"
 import { BsChat, BsDot, BsThreeDots } from "react-icons/bs"
 import { IoShareOutline, IoStatsChart } from "react-icons/io5"
 import { ActionTweetIcon } from "./ActionTweetIcon"
+import ComposeTweet from "./compose-tweet/ComposeTweet"
 const ICONS = [
   <BsChat />,
   <AiOutlineRetweet />,
@@ -9,24 +11,17 @@ const ICONS = [
   <IoStatsChart />,
   <IoShareOutline />
 ]
+const getTweets = async () => {
+  const supabase = await createClient();
+}
 export const MainTimeline = () => {
   return (
-    <main className="max-w-150 w-[50%] flex flex-col h-full min-h-screen border-l-[0.5px] border-r-[0.5px] border-gray-600">
+    <main className="max-w-150 lg:w-[50%] w-full flex flex-col h-full min-h-screen border-l-[0.5px] border-r-[0.5px] border-gray-600">
       <h1 className="text-xl font-bold my-4 p-6 backdrop-blur bg-black/10 sticky top-0">Home</h1>
       <div className="border-b-[0.5px] px-4 border-t-[0.5px] flex items-stretch py-4 space-x-2 border-gray-600 relative">
         <div className="w-10 h-10 bg-slate-400 rounded-full flex-none"></div>
-        <div className="flex flex-col w-full h-full">
-          <input type="text" placeholder="What's happening?" className="placeholder:text-2xl placeholder:text-gray-600 w-full h-full border-b-[0.5px] bg-transparent outline-none text-lg p-4 border-none" />
-          <div className="w-full justify-between items-center flex">
-            <div></div>
-            <div className="w-full max-w-24">
-              <button className="rounded-full bg-blue px-4 py-2 w-full text-lg text-center hover:opacity-80 hover:cursor-pointer transition duration-200">
-                Post
-              </button>
-            </div>
-          </div>
-        </div>
-
+        {/* <CreateTweet /> */}
+        <ComposeTweet />
       </div>
       <div className="flex flex-col">
         {

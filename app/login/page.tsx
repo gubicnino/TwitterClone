@@ -12,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { useEffect, useState } from 'react';
-import { toast, Toaster } from 'sonner';
+import { toast } from 'sonner';
 import { login, signup } from './actions';
 
 export default function LoginPage() {
@@ -145,7 +145,7 @@ export default function LoginPage() {
                     </FieldSet>
                 </form>
             </div>
-            <Toaster />
+
         </div>
     );
 }

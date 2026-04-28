@@ -2,7 +2,7 @@ import { BsSearch } from "react-icons/bs"
 
 export const RightSidebar = () => {
     return (
-        <section className="w-[30%] sticky top-2 items-stretch flex flex-col h-screen px-6 mt-2">
+        <section className="w-[30%] sticky top-2 items-stretch lg:flex flex-col h-screen px-6 mt-2 hidden ">
             <div >
                 <div className="relative w-full h-full">
                     <input id="searchBox" type="text" placeholder="Search Twitter"
