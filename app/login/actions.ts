@@ -1,40 +1,32 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
-import { createClient } from '@/lib/supabase/server'
+import { getErrorMessage } from '@/lib/authErrors';
+import { createClient } from '@/lib/supabase/server';
 
-export async function login(formData: FormData) {
+export async function login(formData: FormData): Promise<{ error?: string }> {
     const supabase = await createClient()
+    const email = formData.get('email')
+    const password = formData.get('password')
 
-    const email = formData.get('email');
-    const password = formData.get('password');
-
-    // Validate that they exist and are strings
+    // Validate inputs
     if (!email || typeof email !== 'string') {
-        redirect('/error');
+        return { error: 'Email is required' }
     }
     if (!password || typeof password !== 'string') {
-        redirect('/error');
+        return { error: 'Password is required' }
     }
 
-    const data = {
-        email: email,
-        password: password,
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
 
-    const { error } = await supabase.auth.signInWithPassword(data)
-
+    // Return specific error messages
     if (error) {
-        redirect('/error')
+        return { error: getErrorMessage(error) }
     }
-
-    revalidatePath('/', 'layout')
-    redirect('/')
+    return {}
 }
 
-export async function signup(formData: FormData) {
+export async function signup(formData: FormData): Promise<{ error?: string }> {
     const supabase = await createClient()
 
     const email = formData.get('email');
@@ -43,21 +35,21 @@ export async function signup(formData: FormData) {
     const fullName = formData.get('full_name');
 
     if (!fullName || typeof fullName !== 'string') {
-        redirect('/error');
+        return { error: 'Full name is required' }
     }
 
 
     if (!email || typeof email !== 'string') {
         console.error('Email validation failed:', email);
-        redirect('/error');
+        return { error: 'Email is required' };
     }
     if (!password || typeof password !== 'string') {
         console.error('Password validation failed:', password);
-        redirect('/error');
+        return { error: 'Password is required' };
     }
     if (!username || typeof username !== 'string') {
         console.error('Username validation failed:', username);
-        redirect('/error');
+        return { error: 'Username is required' };
     }
 
     // Sign up user with auth (pass username as metadata for trigger)
@@ -73,18 +65,8 @@ export async function signup(formData: FormData) {
     })
 
     if (authError) {
-        console.error('Auth signup error:', authError);
-        redirect('/error')
+        return { error: getErrorMessage(authError) };
     }
-
-    if (!authData.user) {
-        console.error('No user returned from signup');
-        redirect('/error')
-    }
-
-    console.log('Auth signup success, user ID:', authData.user.id);
-
+    return {};
     // Trigger automatically creates profile, no need to insert manually
-    revalidatePath('/', 'layout')
-    redirect('/')
 }

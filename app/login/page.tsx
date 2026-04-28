@@ -12,11 +12,37 @@ import {
 import { Input } from '@/components/ui/input';
 import { createClient } from '@/lib/supabase/client';
 import { useEffect, useState } from 'react';
+import { toast, Toaster } from 'sonner';
 import { login, signup } from './actions';
 
 export default function LoginPage() {
     const supabase = createClient()
     const [isSignup, setIsSignup] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const HandleSignup = async (data: FormData) => {
+        setLoading(true);
+        const result = await signup(data);
+        setLoading(false);
+        if (result.error) {
+            toast.error(result.error);
+        } else {
+            toast("Please check your email to confirm your signup.");
+        }
+    }
+    const HandleLogin = async (data: FormData) => {
+        setLoading(true);
+        const result = await login(data);
+        setLoading(false);
+        if (result.error) {
+            toast.error(result.error);
+        } else {
+            toast("Logged in successfully.");
+            setTimeout(() => {
+                window.location.href = '/'
+            }, 750);
+        }
+
+    }
     useEffect(() => {
         async function checkSession() {
             const { data } = await supabase.auth.getSession()
@@ -100,7 +126,7 @@ export default function LoginPage() {
                             <div className="flex flex-col gap-2 pt-2">
                                 <Button
                                     type="submit"
-                                    formAction={isSignup ? signup : login}
+                                    formAction={isSignup ? HandleSignup : HandleLogin}
                                     className="w-full text-white "
                                 >
                                     {isSignup ? 'Sign up' : 'Log in'}
@@ -119,6 +145,7 @@ export default function LoginPage() {
                     </FieldSet>
                 </form>
             </div>
+            <Toaster />
         </div>
     );
 }
