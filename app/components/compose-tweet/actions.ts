@@ -1,8 +1,8 @@
 "use server"
 import { createClient } from "@/lib/supabase/server"
+import { revalidatePath } from "next/cache"
 
 export default async function CreateTweet(data: FormData): Promise<{ error?: string }> {
-    console.log(data.get("tweet"))
 
     const tweet = data.get("tweet")
     if (typeof tweet !== "string" || tweet.length === 0 || !tweet) {
@@ -10,7 +10,6 @@ export default async function CreateTweet(data: FormData): Promise<{ error?: str
     }
     const supabase = await createClient()
     const session = await supabase.auth.getClaims()
-    console.log(session)
     if (!session.data) {
         return { error: "User not authenticated" }
     }
@@ -24,10 +23,10 @@ export default async function CreateTweet(data: FormData): Promise<{ error?: str
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
     })
-    console.log(error)
-    console.log(insertData)
     if (!error) {
+        revalidatePath("/")
         return {}
+
     }
     return { error: "Failed to create tweet" }
 }
